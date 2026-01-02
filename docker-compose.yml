@@ -1,0 +1,40 @@
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    restart: always
+    ports:
+      - 5678:5678
+    environment:
+      # n8n 데이터를 PostgreS에 저장하도록 설정
+      - DB_TYPE=postgres
+      - DB_POSTGRES_HOST=postgres
+      - DB_POSTGRES_DATABASE=n8n_database
+      - DB_POSTGRES_USER=n8n_user
+      - DB_POSTGRES_PASSWORD=dskim!@12
+
+      # 웹 인터페이스 접속 설정 (http://localhost:5678)
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+
+      - TZ=Asia/Seoul # ⬅️ 시간대 설정 추가 권장
+
+    volumes:
+      - n8n_local_data:/home/node/.n8n
+      # - ./n8n_data:/home/node/.n8n # ⬅️ 호스트 경로 사용을 원하면 주석 해제 후 위의 줄은 삭제
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:17
+    restart: always
+    environment:
+      - POSTGRES_DB=n8n_database
+      - POSTGRES_USER=n8n_user
+      - POSTGRES_PASSWORD=dskim!@12
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  n8n_local_data:
+  postgres_data:
